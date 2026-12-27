@@ -130,7 +130,7 @@ document.querySelectorAll('.join').forEach(a=>a.href=SIGNUP);
 function paintLike(c){const on=!!state.likes[c.dataset.n],b=c.querySelector('[data-a=like]');b.setAttribute('aria-pressed',on);b.querySelector('i').textContent=on?'❤️':'🤍';const r=stats[c.dataset.n];b.querySelector('span').textContent=r?r.likes:(on?'Liked':'Like')}
 function gate(t){$('gtitle').textContent=t;$('gate').classList.add('on')}
 function comments(){const l=$('list');l.textContent='';
- const items=[['Yenga Area Team','உங்களுக்கு பிடிச்ச 90s நினைவு எது?'],...(state.comments[current]||[]).map(t=>['நீங்க (demo)',t])];
+ const items=[['Yenga Area Team','உங்களுக்கு பிடிச்ச 90s நினைவு எது?'],...(state.comments[current]||[]).map(t=>['நீங்க',t])];
  items.forEach(([who,t])=>{const d=document.createElement('div'),s=document.createElement('small');s.textContent=who;d.append(s,t);l.append(d)})}
 
 feed.addEventListener('click',async e=>{
