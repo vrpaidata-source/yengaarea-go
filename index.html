@@ -94,6 +94,14 @@ const store={get(){try{return JSON.parse(localStorage.getItem('ya_demo'))||{}}ca
 const state=Object.assign({likes:{},comments:{}},store.get());
 let muted=true,current=1;
 
+/* ===== real count (Supabase) ===== */
+const DB='https://geinocdanrtpjbscfxhn.supabase.co/rest/v1/',H={apikey:'sb_publishable_uc09IiXZhBQD6TLKdHRVdg_GyT7yDN8','Content-Type':'application/json'};
+const stats={};
+function hit(video,kind){return fetch(DB+'rpc/demo_hit',{method:'POST',headers:H,body:JSON.stringify({p_video:+video,p_kind:kind}),keepalive:true}).catch(()=>{})}
+function paintStats(){document.querySelectorAll('.card[data-n]').forEach(c=>{const r=stats[c.dataset.n];if(!r)return;
+ c.querySelector('.pos').textContent=c.dataset.n+' / '+VIDEOS.length+' · 👁 '+r.views;paintLike(c)})}
+function seen(n){state.seen=state.seen||{};if(state.seen[n])return;state.seen[n]=1;store.set(state);hit(n,'view');if(stats[n]){stats[n].views++;paintStats()}}
+
 VIDEOS.forEach((v,i)=>{
  const n=i+1,c=document.createElement('section');
  c.className='card'+(v.wide?' wide':'');c.dataset.n=n;
@@ -115,7 +123,7 @@ end.innerHTML='<h2>இன்னும் நிறைய இருக்கு!<
 feed.append(end);
 document.querySelectorAll('.join').forEach(a=>a.href=SIGNUP);
 
-function paintLike(c){const on=!!state.likes[c.dataset.n],b=c.querySelector('[data-a=like]');b.setAttribute('aria-pressed',on);b.querySelector('i').textContent=on?'❤️':'🤍';b.querySelector('span').textContent=on?'Liked':'Like'}
+function paintLike(c){const on=!!state.likes[c.dataset.n],b=c.querySelector('[data-a=like]');b.setAttribute('aria-pressed',on);b.querySelector('i').textContent=on?'❤️':'🤍';const r=stats[c.dataset.n];b.querySelector('span').textContent=r?r.likes:(on?'Liked':'Like')}
 function gate(t){$('gtitle').textContent=t;$('gate').classList.add('on')}
 function comments(){const l=$('list');l.textContent='';
  const items=[['Yenga Area Team','உங்களுக்கு பிடிச்ச 90s நினைவு எது?'],...(state.comments[current]||[]).map(t=>['நீங்க (demo)',t])];
@@ -126,7 +134,7 @@ feed.addEventListener('click',async e=>{
  const v=c.querySelector('video'),b=e.target.closest('button');
  if(!b){if(v&&e.target===v)v.paused?v.play():v.pause();return}
  current=c.dataset.n;const a=b.dataset.a;
- if(a==='like'){state.likes[current]=!state.likes[current];store.set(state);paintLike(c);
+ if(a==='like'){state.likes[current]=!state.likes[current];store.set(state);hit(current,state.likes[current]?'like':'unlike');if(stats[current])stats[current].likes=Math.max(0,stats[current].likes+(state.likes[current]?1:-1));paintLike(c);
   if(state.likes[current]&&!state.asked){state.asked=1;store.set(state);gate('❤️ பிடிச்சிருக்கா?')}}
  if(a==='cmt'){comments();$('cmt').classList.add('on')}
  if(a==='sound'){muted=!muted;document.querySelectorAll('video').forEach(x=>x.muted=muted);document.querySelectorAll('[data-a=sound] i').forEach(x=>x.textContent=muted?'🔇':'🔊')}
@@ -141,10 +149,12 @@ document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>gate('🔒 '+b
 $('home').onclick=()=>feed.scrollTo({top:0,behavior:'smooth'});
 
 const io=new IntersectionObserver(es=>es.forEach(x=>{const v=x.target.querySelector('video');if(!v)return;
- if(x.isIntersecting){v.muted=muted;v.play().catch(()=>{})}else v.pause()}),{root:feed,threshold:.6});
+ if(x.isIntersecting){seen(x.target.dataset.n);v.muted=muted;v.play().catch(()=>{})}else v.pause()}),{root:feed,threshold:.6});
 document.querySelectorAll('.card').forEach(c=>io.observe(c));
 const start=+q.get('v');
 if(start>1&&start<=VIDEOS.length)feed.scrollTop=feed.children[start-1].offsetTop-feed.offsetTop;
+fetch(DB+'demo_stats?select=video,views,likes',{headers:H}).then(r=>r.ok?r.json():[]).then(rows=>{rows.forEach(r=>stats[r.video]=r);paintStats()}).catch(()=>{});
+seen(0);
 </script>
 </body>
 </html>
