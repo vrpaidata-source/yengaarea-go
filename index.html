@@ -7,8 +7,8 @@
 <meta name="description" content="80s &amp; 90s Kids area - join பண்றதுக்கு முன்னாடி ஒரு எட்டு பாருங்க.">
 <meta property="og:title" content="Yenga Area - Ulla Varatha...!!">
 <meta property="og:description" content="80s &amp; 90s Kids area - ஒரு எட்டு பாருங்க.">
-<meta property="og:image" content="https://go.yengaarea.in/media/v1.jpg">
-<link rel="icon" href="/media/icon.png">
+<meta property="og:image" content="https://go.yengaarea.in/p1/p2/p3/p4/p5/media/v1.jpg">
+<link rel="icon" href="p1/p2/p3/p4/p5/media/icon.png">
 <style>
 :root{--y:#FFC857;--bg:#0B3B3C;--ink:#fff;--mut:#cfe6e3}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -51,7 +51,7 @@ input{flex:1;min-width:0;border:0;border-radius:99px;padding:11px 14px;font:inhe
 <body>
 <div class="app">
   <header>
-    <img src="/media/icon.png" alt="">
+    <img src="p1/p2/p3/p4/p5/media/icon.png" alt="">
     <b>Yenga Area<small>Demo preview · login வேண்டாம்</small></b>
     <a class="cta join">Join பண்ணு</a>
   </header>
@@ -97,7 +97,7 @@ let muted=true,current=1;
 VIDEOS.forEach((v,i)=>{
  const n=i+1,c=document.createElement('section');
  c.className='card'+(v.wide?' wide':'');c.dataset.n=n;
- c.innerHTML=`<video src="/media/v${n}.mp4" poster="/media/v${n}.jpg" loop muted playsinline preload="${n<3?'auto':'none'}"></video>
+ c.innerHTML=`<video src="p1/p2/p3/p4/p5/media/v${n}.mp4" poster="p1/p2/p3/p4/p5/media/v${n}.jpg" loop muted playsinline preload="${n<3?'auto':'none'}"></video>
  <span class="pos">${n} / ${VIDEOS.length}</span>
  <div class="info"><b></b><p></p></div>
  <div class="rail">
@@ -130,7 +130,7 @@ feed.addEventListener('click',async e=>{
   if(state.likes[current]&&!state.asked){state.asked=1;store.set(state);gate('❤️ பிடிச்சிருக்கா?')}}
  if(a==='cmt'){comments();$('cmt').classList.add('on')}
  if(a==='sound'){muted=!muted;document.querySelectorAll('video').forEach(x=>x.muted=muted);document.querySelectorAll('[data-a=sound] i').forEach(x=>x.textContent=muted?'🔇':'🔊')}
- if(a==='share'){const url=location.origin+'/p'+current+'/';
+ if(a==='share'){const url=new URL("?v="+current,location.href).href;
   try{if(navigator.share)await navigator.share({title:'Yenga Area',url});else{await navigator.clipboard.writeText(url);b.querySelector('span').textContent='Copied'}}catch(_){}}
 });
 $('form').addEventListener('submit',e=>{e.preventDefault();const t=$('text').value.trim();if(!t)return;(state.comments[current]=state.comments[current]||[]).push(t);store.set(state);$('text').value='';comments()});
