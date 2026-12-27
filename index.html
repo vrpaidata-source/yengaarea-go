@@ -46,13 +46,17 @@ input{flex:1;min-width:0;border:0;border-radius:99px;padding:11px 14px;font:inhe
 .row{display:flex;gap:14px;align-items:center}
 .later{background:none;border:0;color:var(--mut);cursor:pointer;text-decoration:underline}
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}
+/* long-press popup / select / drag வேண்டாம் */
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text}
+video,img{pointer-events:none;-webkit-user-drag:none}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <img src="p1/p2/p3/p4/p5/media/icon.png" alt="">
-    <b>Yenga Area<small> Ulla Varatha</small></b>
+    <b>Yenga Area<small>Demo preview · login வேண்டாம்</small></b>
     <a class="cta join">Join பண்ணு</a>
   </header>
   <main id="feed"></main>
@@ -105,7 +109,7 @@ function seen(n){state.seen=state.seen||{};if(state.seen[n])return;state.seen[n]
 VIDEOS.forEach((v,i)=>{
  const n=i+1,c=document.createElement('section');
  c.className='card'+(v.wide?' wide':'');c.dataset.n=n;
- c.innerHTML=`<video src="p1/p2/p3/p4/p5/media/v${n}.mp4" poster="p1/p2/p3/p4/p5/media/v${n}.jpg" loop muted playsinline preload="${n<3?'auto':'none'}"></video>
+ c.innerHTML=`<video src="p1/p2/p3/p4/p5/media/v${n}.mp4" poster="p1/p2/p3/p4/p5/media/v${n}.jpg" loop muted playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload noremoteplayback" x-webkit-airplay="deny" preload="${n<3?'auto':'none'}"></video>
  <span class="pos">${n} / ${VIDEOS.length}</span>
  <div class="info"><b></b><p></p></div>
  <div class="rail">
@@ -132,7 +136,7 @@ function comments(){const l=$('list');l.textContent='';
 feed.addEventListener('click',async e=>{
  const c=e.target.closest('.card');if(!c)return;
  const v=c.querySelector('video'),b=e.target.closest('button');
- if(!b){if(v&&e.target===v)v.paused?v.play():v.pause();return}
+ if(!b){if(v&&!e.target.closest('.info'))v.paused?v.play():v.pause();return}
  current=c.dataset.n;const a=b.dataset.a;
  if(a==='like'){state.likes[current]=!state.likes[current];store.set(state);hit(current,state.likes[current]?'like':'unlike');if(stats[current])stats[current].likes=Math.max(0,stats[current].likes+(state.likes[current]?1:-1));paintLike(c);
   if(state.likes[current]&&!state.asked){state.asked=1;store.set(state);gate('❤️ பிடிச்சிருக்கா?')}}
@@ -155,6 +159,7 @@ const start=+q.get('v');
 if(start>1&&start<=VIDEOS.length)feed.scrollTop=feed.children[start-1].offsetTop-feed.offsetTop;
 fetch(DB+'demo_stats?select=video,views,likes',{headers:H}).then(r=>r.ok?r.json():[]).then(rows=>{rows.forEach(r=>stats[r.video]=r);paintStats()}).catch(()=>{});
 seen(0);
+['contextmenu','dragstart'].forEach(t=>addEventListener(t,e=>{if(e.target.tagName!=='INPUT')e.preventDefault()}));
 </script>
 </body>
 </html>
