@@ -79,7 +79,7 @@ video,img{pointer-events:none;-webkit-user-drag:none}
 <div class="shade" id="gate"><div class="sheet" role="dialog" aria-modal="true" aria-label="Join Yenga Area">
   <h3 id="gtitle"></h3>
   <p>80s &amp; 90s Kids area-ல like, comment, chat பண்ண ஒரு account வேணும்.</p>
-  <div class="row"><a class="cta join">Sign Up</a><button class="later">இன்னும் பாக்குறேன்</button></div>
+  <div class="row"><a class="cta join">Sign Up</a><a class="later" href="https://yengaarea.in/home.html">மேலும் எங்களை அறிய</a></div>
 </div></div>
 
 <script>
@@ -146,7 +146,7 @@ feed.addEventListener('click',async e=>{
   try{if(navigator.share)await navigator.share({title:'Yenga Area',url});else{await navigator.clipboard.writeText(url);b.querySelector('span').textContent='Copied'}}catch(_){}}
 });
 $('form').addEventListener('submit',e=>{e.preventDefault();const t=$('text').value.trim();if(!t)return;(state.comments[current]=state.comments[current]||[]).push(t);store.set(state);$('text').value='';comments()});
-document.querySelectorAll('.later').forEach(b=>b.onclick=()=>b.closest('.shade').classList.remove('on'));
+document.querySelectorAll('button.later').forEach(b=>b.onclick=()=>b.closest('.shade').classList.remove('on'));
 document.querySelectorAll('.shade').forEach(s=>s.onclick=e=>{if(e.target===s)s.classList.remove('on')});
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.shade').forEach(s=>s.classList.remove('on'))});
 document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>gate('🔒 '+b.dataset.lock));
